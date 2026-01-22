@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terezín to Auschwitz-Birkenau: Historical Railway Route</title>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;700&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background: linear-gradient(135deg, #8b7d6b 0%, #a89985 50%, #968978 100%);
+            color: #2c2416;
+            min-height: 100vh;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+            border-bottom: 1px solid rgba(44, 36, 22, 0.2);
+        }
+
+        h1 {
+            font-family: 'EB Garamond', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #3a2f1e;
+            margin-bottom: 1rem;
+            letter-spacing: 0.02em;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.4);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #4a3d2a;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+        }
+
+        .map-container {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(44, 36, 22, 0.25);
+            border-radius: 4px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(44, 36, 22, 0.02) 2px,
+                    rgba(44, 36, 22, 0.02) 4px
+                );
+            pointer-events: none;
+        }
+
+        #map {
+            width: 100%;
+            height: 700px;
+            background: #e8e2d5;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(44, 36, 22, 0.25);
+            padding: 2rem;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-card h2 {
+            font-family: 'EB Garamond', serif;
+            font-size: 1.8rem;
+            color: #3a2f1e;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(44, 36, 22, 0.2);
+        }
+
+        .info-card p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #4a3d2a;
+        }
+
+        .distance-highlight {
+            background: rgba(58, 47, 30, 0.1);
+            border-left: 3px solid #3a2f1e;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .memorial-note {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            font-style: italic;
+            color: #5a4d3a;
+            font-size: 1rem;
+            border-top: 1px solid rgba(44, 36, 22, 0.2);
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: rgba(232, 226, 213, 0.95);
+            color: #2c2416;
+            border: 1px solid rgba(58, 47, 30, 0.3);
+            border-radius: 4px;
+            font-family: 'Crimson Text', serif;
+        }
+
+        .leaflet-popup-content {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .leaflet-popup-tip {
+            background: rgba(232, 226, 213, 0.95);
+        }
+
+        .location-marker {
+            width: 12px;
+            height: 12px;
+            background: #8b4513;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(139, 69, 19, 0.6);
+        }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Historical Railway Route</h1>
+            <p class="subtitle">Terezín to Auschwitz-Birkenau</p>
+        </header>
+
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-card">
+                <h2>Terezín (Theresienstadt)</h2>
+                <p>Located in the Czech Republic, approximately 60 kilometers north of Prague. Terezín served as a transit ghetto where over 150,000 Jews were imprisoned between 1941-1945. Around 33,000 perished in the ghetto itself, while approximately 88,000 were deported to extermination camps, primarily Auschwitz.</p>
+            </div>
+
+            <div class="info-card">
+                <h2>Auschwitz-Birkenau</h2>
+                <p>Located in Oświęcim, Poland. The largest Nazi concentration and extermination camp complex. Over 1.1 million people, predominantly Jews, were murdered here between 1940-1945. It has become the symbol of the Holocaust and serves as a memorial and museum today.</p>
+            </div>
+
+            <div class="info-card">
+                <h2>The Railway Distance</h2>
+                <p>The approximate railway distance from Terezín to Auschwitz-Birkenau is <strong>approximately 500-530 kilometers</strong> (310-330 miles). Historical deportation trains from Theresienstadt to Auschwitz typically took 12-24 hours under the horrific conditions prisoners endured.</p>
+                <div class="distance-highlight">
+                    Railway Distance: ~520 km (323 miles)
+                </div>
+            </div>
+        </div>
+
+        <div class="memorial-note">
+            "Those who do not remember the past are condemned to repeat it." — George Santayana
+        </div>
+    </div>
+
+    <script>
+        // Initialize the map centered on Central Europe
+        const map = L.map('map', {
+            center: [50.0, 15.5],
+            zoom: 6,
+            minZoom: 4,
+            maxZoom: 10
+        });
+
+        // Add light themed tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Coordinates
+        const terezin = [50.5105, 14.1509];
+        const auschwitz = [50.0264, 19.2047];
+
+        // Custom marker style
+        const markerIcon = L.divIcon({
+            className: 'custom-marker',
+            html: '<div class="location-marker"></div>',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+        });
+
+        // Add markers
+        const terezinMarker = L.marker(terezin, { icon: markerIcon }).addTo(map);
+        terezinMarker.bindPopup('<strong>Terezín (Theresienstadt)</strong><br>Transit camp and ghetto<br>Czech Republic<br><em>Over 150,000 imprisoned</em>');
+
+        const auschwitzMarker = L.marker(auschwitz, { icon: markerIcon }).addTo(map);
+        auschwitzMarker.bindPopup('<strong>Auschwitz-Birkenau</strong><br>Concentration and extermination camp<br>Poland<br><em>Over 1.1 million murdered</em>');
+
+        // Draw a line between the two locations
+        const routeLine = L.polyline([terezin, auschwitz], {
+            color: '#8b4513',
+            weight: 3,
+            opacity: 0.7,
+            dashArray: '10, 10',
+            lineJoin: 'round'
+        }).addTo(map);
+
+        // Calculate approximate distance
+        const distance = map.distance(terezin, auschwitz);
+        const distanceKm = (distance / 1000).toFixed(0);
+        const distanceMiles = (distance / 1609.34).toFixed(0);
+
+        // Add distance label at midpoint
+        const midpoint = [(terezin[0] + auschwitz[0]) / 2, (terezin[1] + auschwitz[1]) / 2];
+        const distanceLabel = L.marker(midpoint, {
+            icon: L.divIcon({
+                className: 'distance-label',
+                html: `<div style="background: rgba(232, 226, 213, 0.95); color: #3a2f1e; padding: 8px 16px; border: 1px solid rgba(58, 47, 30, 0.4); border-radius: 4px; font-family: 'Crimson Text', serif; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">~${distanceKm} km (${distanceMiles} miles)</div>`,
+                iconSize: [120, 30],
+                iconAnchor: [60, 15]
+            })
+        }).addTo(map);
+
+        // Fit bounds to show both locations
+        map.fitBounds([terezin, auschwitz], { padding: [50, 50] });
+
+        // Add major cities for context
+        const cities = [
+            { name: 'Prague', coords: [50.0755, 14.4378] },
+            { name: 'Kraków', coords: [50.0647, 19.9450] },
+            { name: 'Berlin', coords: [52.5200, 13.4050] },
+            { name: 'Vienna', coords: [48.2082, 16.3738] }
+        ];
+
+        cities.forEach(city => {
+            L.circleMarker(city.coords, {
+                radius: 4,
+                fillColor: '#6b5d4f',
+                color: '#3a2f1e',
+                weight: 1,
+                opacity: 0.7,
+                fillOpacity: 0.6
+            }).bindPopup(city.name).addTo(map);
+        });
+    </script>
+</body>
+</html>
